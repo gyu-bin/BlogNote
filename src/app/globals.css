@@ -3,25 +3,210 @@
 @tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #faf9f7;
+  --foreground: #1c1917;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+.dark {
+  --background: #0c0a09;
+  --foreground: #fafaf9;
 }
 
 body {
   color: var(--foreground);
   background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  background-image:
+    radial-gradient(ellipse at 20% 0%, rgba(251, 191, 36, 0.08) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 100%, rgba(14, 165, 233, 0.06) 0%, transparent 50%);
+  min-height: 100vh;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+  transition: background-color 0.2s, color 0.2s;
 }
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
+.dark body {
+  background-image:
+    radial-gradient(ellipse at 20% 0%, rgba(251, 191, 36, 0.04) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 100%, rgba(14, 165, 233, 0.03) 0%, transparent 50%);
+}
+
+.prose-kyunalog h1,
+.prose-kyunalog h2,
+.prose-kyunalog h3 {
+  margin-top: 1.5em;
+  margin-bottom: 0.5em;
+  font-weight: 700;
+}
+
+.prose-kyunalog p {
+  margin-bottom: 0.75em;
+  line-height: 1.8;
+}
+
+.prose-kyunalog table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1em 0;
+}
+
+.prose-kyunalog th,
+.prose-kyunalog td {
+  border: 1px solid #e5e7eb;
+  padding: 0.5em 0.75em;
+  text-align: left;
+}
+
+.dark .prose-kyunalog th,
+.dark .prose-kyunalog td {
+  border-color: #44403c;
+}
+
+.prose-kyunalog blockquote {
+  border-left: 3px solid #3b82f6;
+  padding-left: 1em;
+  margin: 1em 0;
+  color: #4b5563;
+}
+
+.dark .prose-kyunalog blockquote {
+  color: #a8a29e;
+}
+
+@keyframes draft-orbit {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes draft-orbit-reverse {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+@keyframes draft-pulse-soft {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.08); opacity: 0.85; }
+}
+
+@keyframes draft-shimmer {
+  0% { opacity: 0.6; }
+  50% { opacity: 1; }
+  100% { opacity: 0.6; }
+}
+
+@keyframes draft-glow {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.7; }
+}
+
+.draft-loader-glow {
+  background:
+    radial-gradient(circle at 30% 20%, rgba(251, 191, 36, 0.12), transparent 45%),
+    radial-gradient(circle at 70% 80%, rgba(251, 146, 60, 0.08), transparent 40%);
+  animation: draft-glow 3s ease-in-out infinite;
+}
+
+.draft-loader-orbit {
+  position: relative;
+  width: 88px;
+  height: 88px;
+}
+
+.draft-loader-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 2px solid transparent;
+}
+
+.draft-loader-ring-1 {
+  border-top-color: #f59e0b;
+  border-right-color: rgba(245, 158, 11, 0.3);
+  animation: draft-orbit 1.4s linear infinite;
+}
+
+.draft-loader-ring-2 {
+  inset: 10px;
+  border-bottom-color: #78716c;
+  border-left-color: rgba(120, 113, 108, 0.25);
+  animation: draft-orbit-reverse 2s linear infinite;
+}
+
+.dark .draft-loader-ring-2 {
+  border-bottom-color: #a8a29e;
+  border-left-color: rgba(168, 162, 158, 0.25);
+}
+
+.draft-loader-core {
+  position: absolute;
+  inset: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #fff7ed, #fef3c7);
+  box-shadow: 0 0 24px rgba(245, 158, 11, 0.25);
+  animation: draft-pulse-soft 2s ease-in-out infinite;
+}
+
+.dark .draft-loader-core {
+  background: linear-gradient(135deg, #292524, #44403c);
+  box-shadow: 0 0 24px rgba(245, 158, 11, 0.15);
+}
+
+.draft-loader-shimmer {
+  animation: draft-shimmer 2.2s ease-in-out infinite;
+}
+
+.draft-loader-pulse {
+  animation: draft-pulse-soft 1.5s ease-in-out infinite;
+}
+
+@layer components {
+  .card-interactive {
+    @apply transition-all duration-300 ease-out;
+  }
+
+  .card-interactive:hover {
+    @apply -translate-y-1 shadow-xl shadow-stone-900/5 dark:shadow-black/30;
+  }
+
+  .btn-primary {
+    @apply rounded-xl bg-stone-900 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-stone-800 hover:shadow-md active:translate-y-0 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 dark:bg-amber-500 dark:text-stone-950 dark:hover:bg-amber-400 dark:hover:shadow-amber-500/20;
+  }
+
+  .btn-secondary {
+    @apply rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm font-medium text-stone-700 shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-stone-300 hover:bg-stone-50 hover:shadow-md active:translate-y-0 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 dark:hover:border-stone-600 dark:hover:bg-stone-800;
+  }
+
+  .btn-ghost {
+    @apply rounded-lg px-2 py-1 text-sm transition-all duration-200 ease-out hover:bg-stone-100 active:scale-95 dark:hover:bg-stone-800;
+  }
+
+  .input-field {
+    @apply rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm text-stone-800 shadow-sm transition-all duration-200 placeholder:text-stone-400 hover:border-stone-300 hover:shadow-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20 dark:border-stone-600 dark:bg-stone-800 dark:text-stone-100 dark:placeholder:text-stone-500 dark:hover:border-stone-500;
+  }
+
+  .chip-filter {
+    @apply rounded-full px-3.5 py-1.5 text-sm font-medium transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-95;
+  }
+
+  .chip-filter-active {
+    @apply bg-stone-900 text-white shadow-sm hover:bg-stone-800 hover:shadow-lg dark:bg-amber-500 dark:text-stone-950 dark:hover:bg-amber-400 dark:hover:shadow-amber-500/25;
+  }
+
+  .chip-filter-inactive {
+    @apply bg-white text-stone-600 ring-1 ring-stone-200 hover:bg-stone-50 hover:ring-stone-300 dark:bg-stone-800 dark:text-stone-300 dark:ring-stone-600 dark:hover:bg-stone-700 dark:hover:ring-stone-500;
+  }
+
+  .link-back {
+    @apply inline-flex items-center gap-1 text-sm text-stone-500 transition-all duration-200 hover:-translate-x-0.5 hover:text-amber-700 dark:text-stone-400 dark:hover:text-amber-400;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-interactive:hover,
+  .btn-primary:hover,
+  .btn-secondary:hover,
+  .chip-filter:hover {
+    transform: none;
   }
 }

@@ -1,36 +1,55 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 큐나로그 AutoBlog — 네이버 블로그 AI 초안 생성기 (MVP 1)
 
-## Getting Started
+행사 정보를 수집하고 큐나로그 템플릿에 맞춘 네이버 블로그 초안(텍스트)을 자동 생성하는 내부 운영 도구입니다.
 
-First, run the development server:
+## 기술 스택
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- Next.js 14 (App Router) + TypeScript + Tailwind CSS
+- Supabase (Postgres + Auth)
+- Anthropic Claude API
+
+## 시작하기
+
+### 1. 환경 변수 설정
+
+`.env.local` 파일에 실제 값을 입력하세요:
+
+```
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+SUPABASE_SERVICE_ROLE_KEY=
+ANTHROPIC_API_KEY=
+NAVER_SEARCH_AD_API_KEY=        # 향후 검색량 API 연동용
+NAVER_SEARCH_AD_SECRET_KEY=
+NAVER_SEARCH_AD_CUSTOMER_ID=
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Supabase 설정
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. [Supabase](https://supabase.com)에서 프로젝트 생성
+2. SQL Editor에서 `supabase/schema.sql` 실행
+3. Authentication > Users에서 운영자 계정 생성 (이메일/비밀번호)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 3. 개발 서버 실행
 
-## Learn More
+```bash
+npm install
+npm run dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+http://localhost:3000 에서 접속합니다.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 주요 기능
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| 페이지 | 기능 |
+|--------|------|
+| `/events` | 행사 일정표 CRUD, 검색량 임계값 설정, 월간 후보 수집 |
+| `/events/[id]` | 공식정보 수집, 큐나로그 템플릿 기반 초안 생성 |
+| `/drafts` | 초안 목록 조회 |
+| `/drafts/[id]` | 본문 미리보기, 제목/본문 복사, .md 다운로드, 상태 변경 |
 
-## Deploy on Vercel
+## MVP 1 범위 외
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- 이미지 생성
+- 네이버 로그인/업로드 자동화
+- 트렌드 모니터링

@@ -5,6 +5,7 @@ import {
   tourDateToIso,
   type TourFestivalIntro,
 } from "./tourApiData";
+import { dedupeUrls } from "./imageSources";
 import { normalizeRegion } from "./searchEventsUtils";
 
 export type FestivalDetail = {
@@ -100,8 +101,11 @@ export async function fetchFestivalDetail(
 
     if (!common.title && !intro) return null;
 
-    const images = [common.image, ...gallery].filter((u): u is string => Boolean(u));
-    const uniqueImages = Array.from(new Set(images));
+    const images = dedupeUrls([
+      common.image,
+      common.image2,
+      ...gallery,
+    ]);
 
     const address = common.address || intro?.eventplace || "";
 
@@ -114,7 +118,7 @@ export async function fetchFestivalDetail(
       tel: common.tel,
       homepage: common.homepage || intro?.eventhomepage || "",
       address,
-      images: uniqueImages,
+      images,
       mapx: common.mapx,
       mapy: common.mapy,
       period: formatPeriod(intro),

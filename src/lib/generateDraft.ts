@@ -4,6 +4,7 @@ import {
   findForeignPlaceMentions,
 } from "./locationContext";
 import { KYUNALOG_GUIDE } from "./prompts/kyunalog-guide";
+import { QQAD_FESTIVAL_TEMPLATE } from "./prompts/qqad-template";
 import type { DraftEventInput, OfficialInfo } from "@/types/database";
 
 type DraftResult = {
@@ -44,19 +45,16 @@ ${missingInfo.length > 0 ? missingInfo.join(", ") : "없음"}
 ${fixNote ? `\n## 수정 요청\n${fixNote}\n` : ""}
 
 ## 작성 규칙
-- 큐나로그 가이드의 AEO 원칙, 제목 공식, 인트로 3요소, 소제목 질문형, 핵심정보 표, Q&A 6개, 1박2일 코스, 숙소 추천, 추천총평, 해시태그 15개, 출처표기 모두 반영
-- **지역 정확성 최우선**: 1박2일 코스·주변 관광·숙소·역/터미널은 개최 지역 내 실존 장소만. 가이드 예시 문구 복사 금지
-- 문체: ~해요/했어요체, 문장 하나당 한 줄
-- 핵심정보 표: 일정·운영시간·장소·입장료·주차·공식 홈페이지(URL 링크) 구체적으로
-- Q2: 이 축제 **실제 프로그램**만 (없는 유등·불꽃놀이·드론쇼 억지 삽입 금지)
-- Q3: 입장료·유료 프로그램·예매
-- Q4: 교통·주차·셔틀 — **개최 지역** 기준 역/터미널만
-- Q5: 방문 팁·준비물·주변 관광 (개최 지역만)
-- Q6: 1박2일 코스 + 숙소 2곳 (개최 지역 소재, 실존 명소·숙소명)
-- 인용 블록(> 🚗 주차 / > 🚌 셔틀 / > 💡 TIP) 활용
-- 구체 수치 8개 이상, 본문 3,000자 이상
-- 구석구석 URL이 있으면 출처표기에 포함
-- 구석구석·조사 노트의 프로그램·일정·요금을 우선 반영
+- **qq_ad 레퍼런스 템플릿 그대로** (섹션·이모지·[[MAP]]·[[IMAGE:hero]]만)
+- Q4: 주차 + [[MAP]] (사진 없음)
+- Q5~Q6, 숙소: **사진 마커 없음** — 텍스트만
+- 히어로 아래 [[IMAGE:hero]] **1장만**
+- ©Qunalog {연도} 포함
+- 큐나로그 AEO·지역 정확성·~해요체·문장 한 줄씩
+- Q2~Q6, 📅⏰📍 정보 형식, 구체 수치 8개+, 본문 3,000자+
+- 해시태그 15개, 출처표기 (정보와 사진 출처)
+
+${QQAD_FESTIVAL_TEMPLATE}
 
 JSON 형식으로 반환:
 {

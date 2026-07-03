@@ -279,6 +279,7 @@ export async function fetchTourDetail(contentId: string): Promise<{
   tel: string;
   address: string;
   image: string | null;
+  image2: string | null;
   mapx: string;
   mapy: string;
 }> {
@@ -300,6 +301,7 @@ export async function fetchTourDetail(contentId: string): Promise<{
       tel: "",
       address: "",
       image: null,
+      image2: null,
       mapx: "",
       mapy: "",
     };
@@ -315,7 +317,8 @@ export async function fetchTourDetail(contentId: string): Promise<{
     homepage: item.homepage?.trim() ?? "",
     tel: item.tel?.trim() ?? "",
     address: [item.addr1, item.addr2].filter(Boolean).join(" ").trim(),
-    image: item.firstimage?.trim() || item.firstimage2?.trim() || null,
+    image: item.firstimage?.trim() || null,
+    image2: item.firstimage2?.trim() || null,
     mapx: item.mapx?.trim() ?? "",
     mapy: item.mapy?.trim() ?? "",
   };
@@ -343,6 +346,47 @@ export async function fetchTourDetailImages(contentId: string): Promise<string[]
     .filter((u): u is string => Boolean(u));
 
   return [...new Set(urls)];
+}
+
+/** 키워드로 주변 관광·숙소 등 이미지 검색 (contentTypeId: 12=관광, 32=숙박, 15=축제) */
+export async function searchTourImagesByKeyword(
+  keyword: string,
+  contentTypeId: string,
+  limit = 6
+): Promise<string[]> {
+  const q = keyword.trim();
+  if (!q) return [];
+
+  const url = buildTourUrl("searchKeyword2", {
+    keyword: q,
+    contentTypeId,
+    numOfRows: String(Math.min(limit, 20)),
+    pageNo: "1",
+    arrange: "C",
+  });
+
+  try {
+    const res = await fetch(url, { next: { revalidate: 86400 } });
+    if (!res.ok) return [];
+
+    const text = await res.text();
+    if (text.startsWith("Unauthorized")) return [];
+
+    const data = JSON.parse(text) as TourListResponse;
+    if (data.response?.header?.resultCode !== "0000") return [];
+
+    const items = unwrapItems(data.response?.body?.items);
+    const imgs: string[] = [];
+    for (const item of items) {
+      const a = item.firstimage?.trim();
+      const b = item.firstimage2?.trim();
+      if (a) imgs.push(a);
+      if (b) imgs.push(b);
+    }
+    return [...new Set(imgs)];
+  } catch {
+    return [];
+  }
 }
 
 export type TourFestivalIntro = {

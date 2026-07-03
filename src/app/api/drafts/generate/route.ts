@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { enrichEventInfo } from "@/lib/enrichEventInfo";
 import { fetchAndParseOfficialInfo } from "@/lib/fetchOfficialInfo";
+import { loadDraftMedia } from "@/lib/festivalMedia";
 import { generateDraft } from "@/lib/generateDraft";
 import { createDbClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import type { DraftEventInput, OfficialInfo } from "@/types/database";
@@ -53,6 +54,8 @@ export async function POST(request: Request) {
       researchNotes
     );
 
+    const media = await loadDraftMedia({ ...event, official_url: officialUrl });
+
     let draftId: string | null = null;
 
     if (isSupabaseConfigured()) {
@@ -79,6 +82,8 @@ export async function POST(request: Request) {
             title: draft.title,
             content: draft.content,
             missing_info: draft.missing_info,
+            poster_image_url: media.hero ?? null,
+            section_images: null,
             status: "draft",
           })
           .select()
@@ -98,6 +103,7 @@ export async function POST(request: Request) {
       event_name: event.name,
       officialInfo,
       saved_to_db: !!draftId,
+      media,
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : "초안 생성 실패";

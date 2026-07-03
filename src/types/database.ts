@@ -83,4 +83,14 @@ export type LocalDraft = {
   missing_info: string[];
   status: "draft" | "reviewed" | "uploaded";
   created_at: string;
+  poster_image_url?: string | null;
+  section_images?: Record<string, string> | null;
+  map_address?: string | null;
+  map_query?: string | null;
+  naver_map_url?: string | null;
+  event_content_id?: string | null;
+  event_official_url?: string | null;
+  event_location?: string | null;
+  event_region?: string | null;
+  event_image_url?: string | null;
 };

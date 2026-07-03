@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <title>AutoBlog 네이버</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        width: 280px;
+        margin: 0;
+        padding: 14px;
+        font-size: 13px;
+      }
+      label {
+        display: block;
+        margin-bottom: 4px;
+        font-weight: 600;
+      }
+      input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 8px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        margin-bottom: 10px;
+      }
+      button {
+        width: 100%;
+        padding: 8px;
+        border: none;
+        border-radius: 8px;
+        background: #d97706;
+        color: white;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      p {
+        color: #666;
+        line-height: 1.5;
+        margin: 0 0 10px;
+      }
+      .ok {
+        color: #059669;
+        font-size: 12px;
+        min-height: 18px;
+      }
+    </style>
+  </head>
+  <body>
+    <p>네이버에 <strong>먼저 로그인</strong>해 두세요. 비밀번호는 저장하지 않습니다.</p>
+    <label for="blogId">블로그 ID</label>
+    <input
+      id="blogId"
+      placeholder="rbqls6651"
+      value="rbqls6651"
+      autocomplete="off"
+    />
+    <button id="save">저장</button>
+    <p class="ok" id="status"></p>
+    <script src="popup.js"></script>
+  </body>
+</html>

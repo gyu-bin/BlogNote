@@ -15,6 +15,7 @@ type ListItem = {
   status: string;
   created_at: string;
   isLocal: boolean;
+  thumbnail?: string | null;
 };
 
 const STATUS_LABELS: Record<string, string> = {
@@ -31,6 +32,7 @@ function toListItem(d: LocalDraft): ListItem {
     status: d.status,
     created_at: d.created_at,
     isLocal: true,
+    thumbnail: d.poster_image_url,
   };
 }
 
@@ -42,6 +44,7 @@ function remoteToListItem(d: DraftWithEvent): ListItem {
     status: d.status,
     created_at: d.created_at,
     isLocal: false,
+    thumbnail: d.poster_image_url,
   };
 }
 
@@ -134,7 +137,23 @@ export default function DraftsPage() {
               key={draft.id}
               className="card-interactive group relative overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm hover:border-amber-300/50 dark:border-stone-700 dark:bg-stone-900 dark:hover:border-amber-600/40"
             >
-              <Link href={`/drafts/${draft.id}`} className="block p-5">
+              <Link href={`/drafts/${draft.id}`} className="block">
+                {draft.thumbnail ? (
+                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-stone-100 dark:bg-stone-800">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={draft.thumbnail}
+                      alt=""
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+                  </div>
+                ) : (
+                  <div className="flex aspect-[4/3] items-center justify-center bg-gradient-to-br from-amber-50 to-orange-100 dark:from-amber-950/30 dark:to-stone-900">
+                    <span className="text-4xl">✈️</span>
+                  </div>
+                )}
+                <div className="p-5">
                 <span
                   className={`mb-2 inline-block rounded-full px-2.5 py-0.5 text-xs font-medium transition-transform duration-200 group-hover:scale-105 ${
                     draft.status === "uploaded"
@@ -156,6 +175,7 @@ export default function DraftsPage() {
                   <span className="opacity-0 transition-all duration-200 group-hover:opacity-100">→</span>
                   <span>{new Date(draft.created_at).toLocaleString("ko-KR")}</span>
                 </p>
+                </div>
               </Link>
               <button
                 type="button"

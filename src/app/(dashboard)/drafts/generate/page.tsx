@@ -122,6 +122,16 @@ export default function DraftGeneratePage() {
         missing_info: data.missing_info ?? [],
         status: "draft",
         created_at: new Date().toISOString(),
+        poster_image_url: data.media?.hero ?? null,
+        section_images: null,
+        map_address: data.media?.mapAddress ?? null,
+        map_query: data.media?.mapQuery ?? null,
+        naver_map_url: data.media?.naverMapUrl ?? null,
+        event_content_id: eventData.content_id ?? null,
+        event_official_url: research.official_url ?? eventData.official_url ?? null,
+        event_location: eventData.location ?? null,
+        event_region: eventData.region ?? null,
+        event_image_url: eventData.image_url ?? null,
       });
       clearPendingEvent();
 

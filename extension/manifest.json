@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "AutoBlog → 네이버 임시저장",
-  "version": "1.6.1",
+  "version": "1.7.0",
   "description": "AutoBlog 초안을 네이버 블로그에 제목·본문·사진과 함께 임시저장합니다.",
   "permissions": ["tabs", "storage", "scripting", "clipboardRead", "clipboardWrite"],
   "host_permissions": [
@@ -27,7 +27,7 @@
       "matches": ["https://blog.naver.com/*"],
       "js": ["content-naver.js"],
       "run_at": "document_idle",
-      "all_frames": false
+      "all_frames": true
     }
   ],
   "action": {

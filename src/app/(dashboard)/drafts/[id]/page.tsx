@@ -332,7 +332,7 @@ export default function DraftDetailPage() {
               <code className="rounded bg-white/60 px-1 dark:bg-black/20">
                 chrome://extensions
               </code>{" "}
-              → AutoBlog 확장 <strong>↻ 1.6.1</strong>
+              → AutoBlog 확장 <strong>↻ 1.7.0</strong>
             </li>
             <li>Chrome에서 <strong>http://localhost:3000</strong> 열기</li>
             <li>이 페이지 <strong>F5 새로고침</strong></li>

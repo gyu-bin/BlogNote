@@ -130,7 +130,7 @@ export function saveDraftToNaver(
         finish({
           ok: false,
           error:
-            "Chrome 확장이 이 페이지에 연결되지 않았습니다. chrome://extensions 에서 확장 ↻ (1.6.1) 후 이 페이지 F5를 누르세요.",
+            "Chrome 확장이 이 페이지에 연결되지 않았습니다. chrome://extensions 에서 확장 ↻ (1.7.0) 후 이 페이지 F5를 누르세요.",
         });
       }
     }, 5000);
@@ -139,9 +139,9 @@ export function saveDraftToNaver(
       finish({
         ok: false,
         error:
-          "응답 시간이 초과되었습니다(약 5분 30초). 네이버 글쓰기 탭이 열렸는지 확인하세요.",
+          "응답 시간이 초과되었습니다(약 6분). 네이버 글쓰기 탭이 열렸는지 확인하세요.",
       });
-    }, 330000);
+    }, 390000);
 
     window.addEventListener("message", onMessage);
     window.postMessage(

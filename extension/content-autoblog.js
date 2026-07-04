@@ -1,5 +1,5 @@
 (function () {
-  var BRIDGE_VERSION = "1.6.1";
+  var BRIDGE_VERSION = "1.7.0";
   var SOURCE = "autoblog-app";
   var EXT_SOURCE = "autoblog-extension";
   var DEFAULT_BLOG_ID = "rbqls6651";

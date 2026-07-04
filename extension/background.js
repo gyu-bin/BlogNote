@@ -1,9 +1,10 @@
 var DEFAULT_BLOG_ID = "rbqls6651";
-var EXT_VERSION = "1.6.1";
-var WATCH_TIMEOUT_MS = 300000; // 5분
+var EXT_VERSION = "1.7.0";
+var WATCH_TIMEOUT_MS = 360000;
 
 var pendingWatches = {};
 var activeFillTabs = {};
+var fillIntervals = {};
 
 function getBlogId(fallback, callback) {
   chrome.storage.sync.get(["blogId"], function (stored) {
@@ -28,6 +29,7 @@ function notifySenderTab(requestId, payload) {
     .catch(function () {});
 
   chrome.storage.local.remove("autoblogFillPending");
+  chrome.storage.local.remove("autoblogFillLock");
 }
 
 function startWatch(requestId, senderTabId) {
@@ -40,7 +42,7 @@ function startWatch(requestId, senderTabId) {
     notifySenderTab(requestId, {
       ok: false,
       error:
-        "시간 초과입니다(약 5분). 네이버 글쓰기 탭에서 제목·본문이 채워졌는지 확인하세요.",
+        "시간 초과입니다(약 6분). 네이버 글쓰기 탭 F12 → Console에 autoblog 오류가 있는지 확인해 주세요.",
     });
   }, WATCH_TIMEOUT_MS);
 
@@ -49,9 +51,9 @@ function startWatch(requestId, senderTabId) {
 
 function buildWriteUrl(blogId) {
   return (
-    "https://blog.naver.com/" +
+    "https://blog.naver.com/PostWriteForm.naver?blogId=" +
     encodeURIComponent(blogId) +
-    "/postwrite"
+    "&Redirect=Write&redirect=Write&categoryNo=0"
   );
 }
 
@@ -62,10 +64,10 @@ function isWriteTabUrl(url) {
   );
 }
 
-function injectNaverScript(tabId, callback) {
+function injectAllFrames(tabId, callback) {
   chrome.scripting.executeScript(
     {
-      target: { tabId: tabId },
+      target: { tabId: tabId, allFrames: true },
       files: ["content-naver.js"],
     },
     function () {
@@ -74,25 +76,47 @@ function injectNaverScript(tabId, callback) {
   );
 }
 
-function dispatchFillDraft(tabId, draft) {
-  var payload = {
-    action: "fillDraft",
-    requestId: draft.requestId,
-    title: draft.title,
-    content: draft.content,
-    blocks: draft.blocks,
-    media: draft.media,
-  };
+function triggerFillOnTab(tabId, draft) {
+  injectAllFrames(tabId, function () {
+    chrome.tabs.sendMessage(
+      tabId,
+      {
+        action: "fillDraft",
+        requestId: draft.requestId,
+        title: draft.title,
+        content: draft.content,
+        blocks: draft.blocks,
+        media: draft.media,
+      },
+      function (response) {
+        if (chrome.runtime.lastError) {
+          chrome.tabs.sendMessage(tabId, { action: "triggerFill" }, function () {
+            // storage poll in content script will pick up pending
+          });
+        } else if (response && response.ok) {
+          if (activeFillTabs[tabId]) {
+            delete activeFillTabs[tabId];
+          }
+        }
+      }
+    );
+  });
+}
 
+function dispatchFillDraft(tabId, draft) {
   activeFillTabs[tabId] = draft.requestId;
 
   var attempts = 0;
-  var maxAttempts = 100;
+  var maxAttempts = 80;
   var finished = false;
 
   function markDone() {
     finished = true;
     delete activeFillTabs[tabId];
+    if (fillIntervals[tabId]) {
+      clearInterval(fillIntervals[tabId]);
+      delete fillIntervals[tabId];
+    }
   }
 
   function trySend() {
@@ -100,36 +124,37 @@ function dispatchFillDraft(tabId, draft) {
     attempts++;
     if (attempts > maxAttempts) {
       markDone();
+      if (pendingWatches[draft.requestId]) {
+        notifySenderTab(draft.requestId, {
+          ok: false,
+          error:
+            "네이버 탭에 확장 스크립트를 연결하지 못했습니다. chrome://extensions 에서 확장 ↻ 후 다시 시도해 주세요.",
+        });
+      }
       return;
     }
 
-    injectNaverScript(tabId, function () {
-      chrome.tabs.sendMessage(tabId, payload, function (response) {
-        if (chrome.runtime.lastError) {
-          setTimeout(trySend, 2000);
-          return;
-        }
-        if (response && response.ok) {
-          markDone();
-          return;
-        }
-        if (response && response.busy) {
-          setTimeout(trySend, 2500);
-          return;
-        }
-        setTimeout(trySend, 2000);
-      });
-    });
+    triggerFillOnTab(tabId, draft);
   }
 
-  setTimeout(trySend, 3000);
-  setTimeout(trySend, 8000);
-  setTimeout(trySend, 15000);
-  setTimeout(trySend, 30000);
-  setTimeout(trySend, 50000);
-  setTimeout(trySend, 80000);
-  setTimeout(trySend, 120000);
-  setTimeout(trySend, 180000);
+  var intervalId = setInterval(function () {
+    if (finished) {
+      clearInterval(intervalId);
+      delete fillIntervals[tabId];
+      return;
+    }
+    trySend();
+  }, 4000);
+  fillIntervals[tabId] = intervalId;
+
+  setTimeout(function () {
+    if (!finished) {
+      clearInterval(intervalId);
+      markDone();
+    }
+  }, WATCH_TIMEOUT_MS - 5000);
+
+  trySend();
 }
 
 chrome.tabs.onUpdated.addListener(function (tabId, changeInfo, tab) {
@@ -142,7 +167,7 @@ chrome.tabs.onUpdated.addListener(function (tabId, changeInfo, tab) {
   chrome.storage.local.get(["autoblogFillPending"], function (data) {
     var pending = data.autoblogFillPending;
     if (!pending || pending.requestId !== requestId) return;
-    dispatchFillDraft(tabId, pending);
+    triggerFillOnTab(tabId, pending);
   });
 });
 
@@ -155,6 +180,13 @@ chrome.runtime.onMessage.addListener(function (message, sender, sendResponse) {
   if (message.action === "draftResult") {
     if (message.requestId && message.payload) {
       notifySenderTab(message.requestId, message.payload);
+      if (sender.tab && sender.tab.id) {
+        delete activeFillTabs[sender.tab.id];
+        if (fillIntervals[sender.tab.id]) {
+          clearInterval(fillIntervals[sender.tab.id]);
+          delete fillIntervals[sender.tab.id];
+        }
+      }
     }
     sendResponse({ ok: true });
     return true;
@@ -180,6 +212,7 @@ chrome.runtime.onMessage.addListener(function (message, sender, sendResponse) {
         createdAt: Date.now(),
       };
 
+      chrome.storage.local.remove("autoblogFillLock");
       chrome.storage.local.set({ autoblogFillPending: draft }, function () {
         chrome.tabs.create(
           { url: buildWriteUrl(blogId), active: true },

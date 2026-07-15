@@ -1,0 +1,4 @@
+interface:
+  display_name: "AutoBlog 네이버 발행"
+  short_description: "맛집·여행·축제 글을 사진과 함께 비공개 발행"
+  default_prompt: "Use $naver-blog-publisher to 주제(food/travel/festival)를 정한 뒤 사진과 메모를 분석하고, 부족한 실제 경험을 질문한 다음 네이버에 비공개 발행해줘."

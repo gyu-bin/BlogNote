@@ -1,14 +1,14 @@
 {
   "manifest_version": 3,
   "name": "AutoBlog → 네이버 임시저장",
-  "version": "1.7.0",
+  "version": "1.13.2",
   "description": "AutoBlog 초안을 네이버 블로그에 제목·본문·사진과 함께 임시저장합니다.",
-  "permissions": ["tabs", "storage", "scripting", "clipboardRead", "clipboardWrite"],
+  "permissions": ["tabs", "storage", "scripting", "clipboardRead", "clipboardWrite", "debugger"],
   "host_permissions": [
     "https://blog.naver.com/*",
     "https://nid.naver.com/*",
-    "http://localhost:3000/*",
-    "http://127.0.0.1:3000/*",
+    "http://localhost/*",
+    "http://127.0.0.1/*",
     "https://*.go.kr/*",
     "https://*.visitkorea.or.kr/*",
     "https://tong.visitkorea.or.kr/*",
@@ -19,7 +19,10 @@
   },
   "content_scripts": [
     {
-      "matches": ["http://localhost:3000/*", "http://127.0.0.1:3000/*"],
+      "matches": [
+        "http://localhost/*",
+        "http://127.0.0.1/*"
+      ],
       "js": ["content-autoblog.js"],
       "run_at": "document_start"
     },

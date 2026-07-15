@@ -1,0 +1,9 @@
+.naver-profile/
+.naver-storage.json
+.naver-blog-style.json
+input/
+output/
+__pycache__/
+*.pyc
+.DS_Store
+.venv/

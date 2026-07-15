@@ -9,7 +9,13 @@
     "lint": "next lint",
     "db:test": "node scripts/test-supabase.mjs",
     "db:setup": "node scripts/setup-supabase.mjs",
-    "tour:test": "node --env-file=.env.local scripts/test-tour-api.mjs"
+    "cloud:test": "node --env-file=.env.local scripts/test-cloud-api.mjs",
+    "publisher:deps": "bash skills/naver-blog-publisher/scripts/run.sh deps",
+    "publisher:prepare": "bash skills/naver-blog-publisher/scripts/run.sh prepare",
+    "publisher:lint": "bash skills/naver-blog-publisher/scripts/run.sh lint",
+    "publisher:preview": "bash skills/naver-blog-publisher/scripts/run.sh preview",
+    "publisher:login": "bash skills/naver-blog-publisher/scripts/run.sh login",
+    "publisher:publish": "bash skills/naver-blog-publisher/scripts/run.sh publish"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.110.0",

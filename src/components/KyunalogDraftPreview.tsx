@@ -155,9 +155,43 @@ function TextBlock({ text }: { text: string }) {
       continue;
     }
 
-    if (/^[🌻🚗👨‍👩‍👧📸🎫🏃‍♀️🍞🎵]/.test(trimmed)) {
+    if (/^[🌻🚗👨‍👩‍👧📸🎫🏃🍞🎵💦🏕⛺🎡🎪🌊🍜🧺🚴🥐🎖🎀🧸🦊🎗🏊🎨]/u.test(trimmed)) {
       elements.push(
         <div key={elements.length} className="kyu-recommend-item">
+          {trimmed}
+        </div>
+      );
+      i++;
+      continue;
+    }
+
+    // 🎁 기념품 구성 / 📝 참가 방법 / 🚌 셔틀버스 — 헤더 + 이어지는 줄을 카드로
+    const featureHeader = trimmed.match(/^(🎁|📝|🚌|🎬)\s*(.+)$/u);
+    if (featureHeader) {
+      const bodyLines: string[] = [];
+      i++;
+      while (i < lines.length) {
+        const next = lines[i].trim();
+        if (!next || next.startsWith("Q.") || /^(🎁|📝|🚌|🎬|>)/u.test(next)) break;
+        bodyLines.push(next);
+        i++;
+      }
+      elements.push(
+        <div key={elements.length} className="kyu-feature-card">
+          <div className="kyu-feature-title">
+            {featureHeader[1]} {featureHeader[2]}
+          </div>
+          {bodyLines.map((l, li) => (
+            <p key={li}>{l}</p>
+          ))}
+        </div>
+      );
+      continue;
+    }
+
+    if (/^♡.*♡$/.test(trimmed)) {
+      elements.push(
+        <div key={elements.length} className="kyu-booking-btn">
           {trimmed}
         </div>
       );
@@ -317,6 +351,15 @@ function BlockRenderer({ block, isFirstText }: { block: NaverBlock; isFirstText:
     return (
       <div className="kyu-map-card">
         <div className="kyu-map-header">📍 {block.address || block.query}</div>
+        {block.mapEmbedUrl && (
+          <iframe
+            src={block.mapEmbedUrl}
+            className="kyu-map-embed"
+            loading="lazy"
+            title={`${block.address || block.query} 지도`}
+            referrerPolicy="no-referrer-when-downgrade"
+          />
+        )}
         {block.naverMapUrl && (
           <a
             href={block.naverMapUrl}

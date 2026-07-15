@@ -13,7 +13,8 @@ export type NaverBlock =
   | { type: "divider" }
   | { type: "quote"; text: string }
   | { type: "image"; url: string; caption?: string }
-  | { type: "map"; address: string; query: string; naverMapUrl?: string };
+  | { type: "map"; address: string; query: string; naverMapUrl?: string }
+  | { type: "table"; rows: string[][] };
 
 export type NaverDraftPayload = {
   title: string;
@@ -34,19 +35,23 @@ export type NaverDraftPayload = {
   };
 };
 
-/** 네이버 에디터용 — 줄바꿈만 정규화 */
+/** 네이버 에디터용 — 줄바꿈 정규화, 마커 줄만 제거(본문·표·구분선은 유지) */
 export function prepareNaverContent(text: string): string {
-  return text.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+  return text
+    .replace(/\r\n/g, "\n")
+    .replace(/\r/g, "\n")
+    .replace(/^\[\[IMAGE:[^\]]+\]\]\s*$/gim, "")
+    .replace(/^\[\[MAP\]\]\s*$/gim, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 }
 
 function randomId(): string {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 }
 
-export function pingNaverExtension(timeoutMs = 4000): Promise<boolean> {
+export function pingNaverExtension(timeoutMs = 5000): Promise<boolean> {
   if (typeof window === "undefined") return Promise.resolve(false);
-
-  if (window.__AUTO_BLOG_EXT_BRIDGE__) return Promise.resolve(true);
 
   return new Promise((resolve) => {
     const requestId = randomId();
@@ -56,13 +61,19 @@ export function pingNaverExtension(timeoutMs = 4000): Promise<boolean> {
       if (event.source !== window) return;
       const data = event.data;
       if (data?.source !== EXT_SOURCE) return;
-      if (
-        data.type === "NAVER_EXTENSION_PONG" ||
-        data.type === "NAVER_EXTENSION_READY"
-      ) {
+
+      if (data.type === "NAVER_EXTENSION_PONG") {
+        if (data.requestId && data.requestId !== requestId) return;
         done = true;
         window.removeEventListener("message", onMessage);
-        resolve(true);
+        resolve(data.payload?.alive === true);
+        return;
+      }
+
+      if (data.type === "NAVER_EXTENSION_READY") {
+        done = true;
+        window.removeEventListener("message", onMessage);
+        resolve(data.payload?.alive === true);
       }
     };
 
@@ -75,13 +86,13 @@ export function pingNaverExtension(timeoutMs = 4000): Promise<boolean> {
     setTimeout(() => {
       if (!done) {
         window.removeEventListener("message", onMessage);
-        resolve(Boolean(window.__AUTO_BLOG_EXT_BRIDGE__));
+        resolve(false);
       }
     }, timeoutMs);
   });
 }
 
-export function saveDraftToNaver(
+export async function saveDraftToNaver(
   payload: NaverDraftPayload
 ): Promise<NaverSaveResult> {
   if (typeof window === "undefined") {
@@ -95,6 +106,15 @@ export function saveDraftToNaver(
 
   const body = prepareNaverContent(payload.content);
 
+  const connected = await pingNaverExtension();
+  if (!connected) {
+    return {
+      ok: false,
+      error:
+        "Chrome 확장이 연결되지 않았습니다. chrome://extensions 에서 확장 ↻ 후 이 페이지 F5를 누르세요.",
+    };
+  }
+
   return new Promise((resolve) => {
     const requestId = randomId();
     let done = false;
@@ -105,7 +125,6 @@ export function saveDraftToNaver(
       done = true;
       window.removeEventListener("message", onMessage);
       clearTimeout(ackTimer);
-      clearTimeout(totalTimer);
       resolve(result);
     };
 
@@ -130,18 +149,10 @@ export function saveDraftToNaver(
         finish({
           ok: false,
           error:
-            "Chrome 확장이 이 페이지에 연결되지 않았습니다. chrome://extensions 에서 확장 ↻ (1.7.0) 후 이 페이지 F5를 누르세요.",
+            "Chrome 확장이 이 페이지에 연결되지 않았습니다. chrome://extensions 에서 확장 ↻ 후 이 페이지 F5를 누르세요.",
         });
       }
     }, 5000);
-
-    const totalTimer = setTimeout(() => {
-      finish({
-        ok: false,
-        error:
-          "응답 시간이 초과되었습니다(약 6분). 네이버 글쓰기 탭이 열렸는지 확인하세요.",
-      });
-    }, 390000);
 
     window.addEventListener("message", onMessage);
     window.postMessage(

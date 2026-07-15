@@ -83,7 +83,14 @@ export async function POST(request: Request) {
             content: draft.content,
             missing_info: draft.missing_info,
             poster_image_url: media.hero ?? null,
-            section_images: null,
+            section_images: {
+              ...(media.parking ? { parking: media.parking } : {}),
+              ...(media.program ? { program: media.program } : {}),
+              ...(media.visit ? { visit: media.visit } : {}),
+              ...(media.course ? { course: media.course } : {}),
+              ...(media.stay1 ? { stay1: media.stay1 } : {}),
+              ...(media.stay2 ? { stay2: media.stay2 } : {}),
+            },
             status: "draft",
           })
           .select()

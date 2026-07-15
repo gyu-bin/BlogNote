@@ -116,7 +116,7 @@ function buildTourUrl(path: string, params: Record<string, string>): string {
 }
 
 function unwrapItems<T>(items: { item: T | T[] } | "" | null | undefined): T[] {
-  if (!items || items === "") return [];
+  if (!items || typeof items === "string") return [];
   const item = items.item;
   if (!item) return [];
   return Array.isArray(item) ? item : [item];

@@ -52,6 +52,7 @@ JSON 형식:
     .map((e) => ({
       ...e,
       region: normalizeRegion(e.region, e.location),
+      regionSource: e.location,
     }))
     .filter((e) => e.scheduled_date >= today && e.scheduled_date <= yearEnd)
     .sort((a, b) => a.scheduled_date.localeCompare(b.scheduled_date));

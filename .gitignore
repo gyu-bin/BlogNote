@@ -19,7 +19,17 @@
 # misc
 .DS_Store
 *.pem
-.cursor/
+
+# Cursor local config (keep project skills)
+.cursor/*
+!.cursor/skills/
+!.cursor/skills/**
+
+# Playwright / 네이버 발행 런타임 (visits/ 내부도 별도 ignore)
+**/.naver-profile/
+**/.naver-storage.json
+**/.naver-blog-style.json
+**/skills/naver-blog-publisher/.venv/
 
 # debug
 npm-debug.log*

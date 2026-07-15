@@ -1,12 +1,32 @@
 import type { DraftMedia } from "./festivalMedia";
 import { resolveImageMarker } from "./festivalMedia";
+import { buildMapEmbedUrl } from "./festivalDetail";
 
 export type NaverBlock =
   | { type: "text"; text: string }
   | { type: "divider" }
   | { type: "quote"; text: string }
   | { type: "image"; url: string; caption?: string }
-  | { type: "map"; address: string; query: string; naverMapUrl?: string };
+  | {
+      type: "map";
+      address: string;
+      query: string;
+      naverMapUrl?: string;
+      mapEmbedUrl?: string;
+    }
+  | { type: "table"; rows: string[][] };
+
+function parseTableRows(lines: string[]): string[][] {
+  return lines
+    .filter((l) => l.includes("|"))
+    .map((l) =>
+      l
+        .split("|")
+        .map((c) => c.trim())
+        .filter(Boolean)
+    )
+    .filter((r) => r.length > 0 && !r.every((c) => /^-+$/.test(c)));
+}
 
 export function parseContentToBlocks(
   content: string,
@@ -36,8 +56,9 @@ export function parseContentToBlocks(
     const imageMatch = trimmed.match(/^\[\[IMAGE:([a-z0-9_]+)\]\]$/i);
     if (imageMatch) {
       flushText();
-      if (imageMatch[1].toLowerCase() !== "hero") continue;
-      const url = media ? resolveImageMarker("hero", media, usedImages) : undefined;
+      const url = media
+        ? resolveImageMarker(imageMatch[1], media, usedImages)
+        : undefined;
       if (url) blocks.push({ type: "image", url });
       continue;
     }
@@ -50,8 +71,25 @@ export function parseContentToBlocks(
           address: media.mapAddress || media.mapQuery || "",
           query: media.mapQuery || media.mapAddress || "",
           naverMapUrl: media.naverMapUrl,
+          mapEmbedUrl: buildMapEmbedUrl(
+            media.mapAddress || media.mapQuery || "",
+            media.mapx,
+            media.mapy
+          ),
         });
       }
+      continue;
+    }
+
+    if (trimmed.startsWith("|") && trimmed.includes("|", 1)) {
+      flushText();
+      const tableLines: string[] = [trimmed];
+      while (i + 1 < lines.length && lines[i + 1].trim().startsWith("|")) {
+        i++;
+        tableLines.push(lines[i].trim());
+      }
+      const rows = parseTableRows(tableLines);
+      if (rows.length) blocks.push({ type: "table", rows });
       continue;
     }
 
@@ -88,6 +126,9 @@ export function blocksToPlainText(blocks: NaverBlock[]): string {
       if (b.type === "divider") return "---";
       if (b.type === "image") return b.caption ? `[${b.caption}]` : "";
       if (b.type === "map") return `📍 ${b.address}`;
+      if (b.type === "table") {
+        return b.rows.map((r) => `| ${r.join(" | ")} |`).join("\n");
+      }
       return "";
     })
     .filter(Boolean)

@@ -56,6 +56,7 @@ export default function DraftDetailPage() {
         isLocal: true,
         media: {
           hero: local.poster_image_url ?? undefined,
+          ...(local.section_images ?? {}),
           mapAddress: local.map_address ?? undefined,
           mapQuery: local.map_query ?? undefined,
           naverMapUrl: local.naver_map_url ?? undefined,
@@ -79,6 +80,7 @@ export default function DraftDetailPage() {
           isLocal: false,
           media: {
             hero: data.poster_image_url ?? undefined,
+            ...(data.section_images ?? {}),
           },
         });
       }
@@ -159,10 +161,18 @@ export default function DraftDetailPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "사진 수집 실패");
 
-      const m = data.media;
+      const m = data.media as DraftMedia;
+      const sectionImages = {
+        ...(m.parking ? { parking: m.parking } : {}),
+        ...(m.program ? { program: m.program } : {}),
+        ...(m.visit ? { visit: m.visit } : {}),
+        ...(m.course ? { course: m.course } : {}),
+        ...(m.stay1 ? { stay1: m.stay1 } : {}),
+        ...(m.stay2 ? { stay2: m.stay2 } : {}),
+      };
       const patch = {
         poster_image_url: m.hero ?? null,
-        section_images: null,
+        section_images: sectionImages,
         map_address: m.mapAddress ?? null,
         map_query: m.mapQuery ?? null,
         naver_map_url: m.naverMapUrl ?? null,
@@ -176,6 +186,7 @@ export default function DraftDetailPage() {
               ...d,
               media: {
                 hero: m.hero,
+                ...sectionImages,
                 mapAddress: m.mapAddress,
                 mapQuery: m.mapQuery,
                 naverMapUrl: m.naverMapUrl,
@@ -183,7 +194,10 @@ export default function DraftDetailPage() {
             }
           : d
       );
-      setNaverMessage(m.hero ? "대표 사진을 다시 불러왔어요." : "연관 대표 사진을 찾지 못했어요.");
+      const imgCount = (m.hero ? 1 : 0) + Object.keys(sectionImages).length;
+      setNaverMessage(
+        imgCount > 0 ? `사진 ${imgCount}장을 다시 불러왔어요.` : "연관 사진을 찾지 못했어요."
+      );
     } catch (err) {
       setNaverMessage(err instanceof Error ? err.message : "사진 수집 실패");
     } finally {
@@ -194,7 +208,19 @@ export default function DraftDetailPage() {
   async function handleNaverSave() {
     if (!draft) return;
     setNaverSaving(true);
-    setNaverMessage("Chrome 확장에 요청 중...");
+    setNaverMessage("Chrome 확장 연결 확인 중...");
+
+    const ready = await pingNaverExtension();
+    setExtensionReady(ready);
+    if (!ready) {
+      setNaverMessage(
+        "Chrome 확장이 연결되지 않았습니다. chrome://extensions 에서 확장 ↻ (1.9.8) 후 이 페이지 F5 하세요."
+      );
+      setNaverSaving(false);
+      return;
+    }
+
+    setNaverMessage("네이버 글쓰기 탭 여는 중...");
 
     const blocks: NaverBlock[] = parseContentToBlocks(
       draft.content,
@@ -332,10 +358,10 @@ export default function DraftDetailPage() {
               <code className="rounded bg-white/60 px-1 dark:bg-black/20">
                 chrome://extensions
               </code>{" "}
-              → AutoBlog 확장 <strong>↻ 1.7.0</strong>
+              → AutoBlog 확장 <strong>↻ 1.9.8</strong>
             </li>
-            <li>Chrome에서 <strong>http://localhost:3000</strong> 열기</li>
-            <li>이 페이지 <strong>F5 새로고침</strong></li>
+            <li>반드시 <strong>Google Chrome</strong>에서 <strong>http://localhost:3000</strong> 열기 (Cursor 내장 브라우저 X)</li>
+            <li>확장 ↻ 후 이 페이지 <strong>F5 새로고침</strong></li>
           </ol>
         </div>
       )}

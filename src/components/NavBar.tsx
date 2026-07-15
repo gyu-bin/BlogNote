@@ -7,6 +7,7 @@ import { useTheme } from "@/components/ThemeProvider";
 const navItems = [
   { href: "/events", label: "행사 일정표" },
   { href: "/drafts", label: "초안 목록" },
+  { href: "/publisher", label: "발행 스튜디오" },
 ];
 
 export default function NavBar() {

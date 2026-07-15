@@ -123,7 +123,16 @@ export default function DraftGeneratePage() {
         status: "draft",
         created_at: new Date().toISOString(),
         poster_image_url: data.media?.hero ?? null,
-        section_images: null,
+        section_images: data.media
+          ? {
+              ...(data.media.parking ? { parking: data.media.parking } : {}),
+              ...(data.media.program ? { program: data.media.program } : {}),
+              ...(data.media.visit ? { visit: data.media.visit } : {}),
+              ...(data.media.course ? { course: data.media.course } : {}),
+              ...(data.media.stay1 ? { stay1: data.media.stay1 } : {}),
+              ...(data.media.stay2 ? { stay2: data.media.stay2 } : {}),
+            }
+          : null,
         map_address: data.media?.mapAddress ?? null,
         map_query: data.media?.mapQuery ?? null,
         naver_map_url: data.media?.naverMapUrl ?? null,
